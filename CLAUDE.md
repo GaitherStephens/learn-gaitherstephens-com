@@ -39,7 +39,7 @@ Secrets: `LEARN_PIN`, `SESSION_SECRET` (Worker secrets). Local copy in `../.gait
 
 ## Flags and back-to-top
 
-Flag button bottom-left, back-to-top bottom-right, network convention. The flag posts **browser-direct** to `https://gaithernews.com/api/network-flag` and surfaces in admin.gaitherdyn.com.
+Feedback button bottom-left (it read "Report a problem" until 2026-11-30, D-161; the form leads with "Something I like"), back-to-top bottom-right, network convention. The flag posts **browser-direct** to `https://gaithernews.com/api/network-flag` and surfaces in admin.gaitherdyn.com.
 
 `learn.gaitherstephens.com` had to be added to **both** `ALLOWED_ORIGINS` and `VALID_SITES` in `gaithernews/src/index.ts` (commit `0ab6a9e`). Those two lists are separate and a site missing from either fails silently, which is what ate a recipes flag in June. Verified end to end: a real flag landed as `network_flags` id 68.
 

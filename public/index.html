@@ -191,12 +191,12 @@ if (!(typeof navigator !== "undefined" && navigator.globalPrivacyControl === tru
 
 <footer class="foot">
   <p>Built for the Florida Middle Grades General Science 5&ndash;9 (004) exam: 80 multiple-choice questions, 2 hours 30 minutes, scaled score of 200 to pass. Practice questions here are original and modeled on the state competency framework; they are not actual test items.</p>
-  <p><a href="/logout">Sign out</a> &middot; <a href="https://www.fl.nesinc.com/testPage.asp?test=004" target="_blank" rel="noopener">Official test page</a> &middot; <a href="#" data-learn-flag="open">Report a problem</a> &middot; <span class="footer-version" data-learn-flag="open" title="Report a problem">v2026.10.22-1508</span></p>
+  <p><a href="/logout">Sign out</a> &middot; <a href="https://www.fl.nesinc.com/testPage.asp?test=004" target="_blank" rel="noopener">Official test page</a> &middot; <a href="#" data-learn-flag="open" aria-label="Give feedback on this page">Feedback</a> &middot; <span class="footer-version" data-learn-flag="open" title="Give feedback on this page">v2026.10.22-1508</span></p>
 </footer>
 
-<!-- Bottom-left: flag. Bottom-right: back to top. Network convention. -->
-<button class="fab fab--flag" id="flagFab" type="button" data-gd-flag="open" aria-label="Report a problem with this page">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4M4 4h13l-2 4 2 4H4"/></svg><span>Report a problem</span>
+<!-- Bottom-left: Feedback. Bottom-right: back to top. Network convention. -->
+<button class="fab fab--flag" id="flagFab" type="button" data-gd-flag="open" aria-label="Give feedback on this page">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg><span>Feedback</span>
 </button>
 <button class="fab fab--top" id="topFab" type="button" aria-label="Back to top" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
@@ -204,10 +204,10 @@ if (!(typeof navigator !== "undefined" && navigator.globalPrivacyControl === tru
 
 <dialog class="flag-dialog" id="flagDialog" aria-labelledby="flagTitle">
   <div class="flag-head">
-    <h3 id="flagTitle">Report something</h3>
+    <h3 id="flagTitle">Share your feedback</h3>
     <button type="button" class="flag-x" data-flag-close aria-label="Close">&times;</button>
   </div>
-  <p class="flag-hint" id="flagHint">What looks broken, wrong, or confusing?</p>
+  <p class="flag-hint" id="flagHint">What do you like, what is wrong, or what would help?</p>
   <p class="flag-meta"><span>Page:</span> <code id="flagPageUrl"></code></p>
   <div class="flag-step" id="flagStepCats"></div>
   <div class="flag-step" id="flagStepSubs" hidden></div>
@@ -226,10 +226,10 @@ if (!(typeof navigator !== "undefined" && navigator.globalPrivacyControl === tru
     </div>
     <div class="flag-actions">
       <button type="button" data-flag-back>Back</button>
-      <button type="submit" class="btn-primary" id="flagSend">Send flag</button>
+      <button type="submit" class="btn-primary" id="flagSend">Send feedback</button>
     </div>
   </form>
-  <div class="flag-toast" id="flagToast" hidden></div>
+  <div class="flag-toast" id="flagToast" role="status" hidden></div>
 </dialog>
 
 <script src="/diagrams.js?v=2026.10.22-1508"></script>

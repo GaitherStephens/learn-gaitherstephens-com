@@ -317,10 +317,10 @@ function safePath(p) {
   return /^\/[A-Za-z0-9/_-]*$/.test(p || "") ? p : "/";
 }
 
-// STD-48: the Report a problem pill on every page the Worker draws itself
+// STD-48: the Feedback pill on every page the Worker draws itself
 // (sign-in, sign-up). Styled by .fab in /styles.css; network-flag.js opens
 // the form on [data-gd-flag="open"].
-const FLAG_PILL = '<button type="button" class="fab fab--flag" data-gd-flag="open" aria-label="Report a problem with this page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4M4 4h13l-2 4 2 4H4"/></svg><span>Report a problem</span></button>';
+const FLAG_PILL = '<button type="button" class="fab fab--flag" data-gd-flag="open" aria-label="Give feedback on this page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg><span>Feedback</span></button>';
 
 function loginPage(error, nextPath) {
   const next = safePath(nextPath);
@@ -384,7 +384,7 @@ if (!(typeof navigator !== "undefined" && navigator.globalPrivacyControl === tru
   </form>
   <div class="passkey-wrap">
     <button type="button" id="passkeyBtn" hidden>Sign in with a passkey</button>
-    <p class="login-error" id="passkeyErr" hidden></p>
+    <p class="login-error" id="passkeyErr" role="alert" hidden></p>
   </div>
 
   <div class="demo-wrap">

@@ -1,5 +1,5 @@
 /*
- * Network feedback flag modal.
+ * Network feedback form (the modal behind every Feedback button).
  *
  * Used on every Gaither network site. Reads its config from a
  *   <script id="gd-flag-config" type="application/json">{"site":"X","version":"Y"}</script>
@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  // Ring buffer of recent JS errors — shipped with the flag's context
+  // Ring buffer of recent JS errors, shipped with the flag's context
   // snapshot so bug reports arrive with the actual exception attached.
   if (!window.__gdErrLog) {
     window.__gdErrLog = [];
@@ -38,16 +38,22 @@
 
   var API_URL = "https://gaithernews.com/api/network-flag";
 
+  // Feedback, not only problems (2026-11-30): praise and ideas lead, and
+  // every value is one the collector already accepts.
   var CATEGORIES = [
-    { value: "bug",   label: "Something is broken" },
-    { value: "typo",  label: "Wrong or missing info" },
-    { value: "idea",  label: "Idea or suggestion" },
-    { value: "other", label: "Something else" },
+    { value: "positive", label: "Something I like" },
+    { value: "idea",     label: "An idea or a request" },
+    { value: "bug",      label: "Something is broken" },
+    { value: "typo",     label: "Wrong or missing info" },
+    { value: "other",    label: "A question or something else" },
   ];
+  var NOTE_MAX = 2000;
 
   // Render the modal once on first open, keep around for repeat use.
   var modal = null;
   var photoDataUrl = null;
+  var opener = null;      // what had focus when the form opened; focus goes back there
+  var closeTimer = null;
   function buildModal() {
     if (!document.getElementById("gd-flag-photo-style")) {
       var st = document.createElement("style");
@@ -60,19 +66,20 @@
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-modal", "true");
     wrap.setAttribute("aria-labelledby", "gd-flag-title");
+    wrap.setAttribute("aria-describedby", "gd-flag-sub");
     wrap.hidden = true;
     wrap.innerHTML =
       '<div class="gd-flag-backdrop" data-gd-flag-close></div>' +
       '<div class="gd-flag-panel">' +
         '<button type="button" class="gd-flag-x" data-gd-flag-close aria-label="Close">&times;</button>' +
-        '<h2 id="gd-flag-title">Found a problem?</h2>' +
-        '<p class="gd-flag-sub">Tell us what is broken so we can fix it. No account required.</p>' +
-        '<form class="gd-flag-form">' +
+        '<h2 id="gd-flag-title">Share your feedback</h2>' +
+        '<p class="gd-flag-sub" id="gd-flag-sub">Tell us what you like, what is not working, or what you wish this page did. No account needed.</p>' +
+        '<form class="gd-flag-form" novalidate>' +
           '<p class="gd-flag-meta">' +
             '<span>Page:</span> <code class="gd-flag-url"></code>' +
           '</p>' +
           '<fieldset class="gd-flag-cats">' +
-            '<legend>What is wrong?</legend>' +
+            '<legend>What kind of feedback is it?</legend>' +
             CATEGORIES.map(function (c, i) {
               return '<label class="gd-flag-cat">' +
                 '<input type="radio" name="category" value="' + c.value + '"' +
@@ -81,9 +88,11 @@
               '</label>';
             }).join("") +
           '</fieldset>' +
-          '<label class="gd-flag-note-wrap">' +
-            '<span>Optional note (max 2000 chars)</span>' +
-            '<textarea name="note" rows="3" maxlength="2000" placeholder="Anything else that would help?"></textarea>' +
+          '<p class="gd-flag-error" id="gd-flag-cat-error" role="alert" hidden>Pick one so we know how to read it.</p>' +
+          '<label class="gd-flag-note-wrap" for="gd-flag-note">' +
+            '<span>Tell us more <span class="gd-flag-optional">(optional, but it helps)</span></span>' +
+            '<textarea id="gd-flag-note" name="note" rows="4" maxlength="' + NOTE_MAX + '" aria-describedby="gd-flag-count" autocomplete="off" autocapitalize="sentences" spellcheck="true" enterkeyhint="enter" placeholder="What happened, what you expected, or what would make this better"></textarea>' +
+            '<span class="gd-flag-count" id="gd-flag-count" aria-live="off">0 of ' + NOTE_MAX + ' characters</span>' +
           '</label>' +
           '<div class="gd-flag-photo">' +
             '<button type="button" class="gd-flag-photo-btn">Add a photo (optional)</button>' +
@@ -95,10 +104,10 @@
           '</div>' +
           '<div class="gd-flag-actions">' +
             '<button type="button" class="gd-flag-cancel" data-gd-flag-close>Cancel</button>' +
-            '<button type="submit" class="gd-flag-send">Send</button>' +
+            '<button type="submit" class="gd-flag-send">Send feedback</button>' +
           '</div>' +
         '</form>' +
-        '<div class="gd-flag-toast" hidden></div>' +
+        '<div class="gd-flag-toast" role="status" aria-live="polite" hidden></div>' +
       '</div>';
     document.body.appendChild(wrap);
 
@@ -107,7 +116,17 @@
       if (e.target.hasAttribute("data-gd-flag-close")) closeModal();
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !wrap.hidden) closeModal();
+      if (wrap.hidden) return;
+      if (e.key === "Escape") { closeModal(); return; }
+      // Keep Tab inside the form while it is open.
+      if (e.key !== "Tab") return;
+      var f = [].slice.call(wrap.querySelectorAll("button, input, textarea, [tabindex]")).filter(function (el) {
+        return !el.disabled && !el.hidden && el.offsetParent !== null && el.type !== "file";
+      });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1], at = document.activeElement;
+      if (e.shiftKey && (at === first || !wrap.contains(at))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (at === last || !wrap.contains(at))) { e.preventDefault(); first.focus(); }
     });
 
     // Submit handler.
@@ -115,6 +134,16 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       submitFlag(form);
+    });
+    // Live character count, and the "pick one" message clears on a choice.
+    var noteEl = wrap.querySelector("#gd-flag-note");
+    var countEl = wrap.querySelector("#gd-flag-count");
+    noteEl.addEventListener("input", function () {
+      countEl.textContent = noteEl.value.length + " of " + NOTE_MAX + " characters";
+    });
+    wrap.querySelector(".gd-flag-cats").addEventListener("change", function () {
+      wrap.querySelector("#gd-flag-cat-error").hidden = true;
+      wrap.querySelector(".gd-flag-cats").removeAttribute("aria-invalid");
     });
 
     // Optional photo: picked from camera/library, downscaled in-browser to
@@ -152,8 +181,13 @@
     return wrap;
   }
 
-  function openModal() {
+  function openModal(from) {
     if (!modal) modal = buildModal();
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    opener = from || document.activeElement || null;
+    modal.querySelector("#gd-flag-cat-error").hidden = true;
+    modal.querySelector(".gd-flag-cats").removeAttribute("aria-invalid");
+    modal.querySelector("#gd-flag-count").textContent = "0 of " + NOTE_MAX + " characters";
     modal.querySelector(".gd-flag-url").textContent = location.pathname + location.search;
     modal.querySelector(".gd-flag-toast").hidden = true;
     var form = modal.querySelector(".gd-flag-form");
@@ -164,7 +198,7 @@
     var _pf = modal.querySelector(".gd-flag-photo-file"); if (_pf) _pf.value = "";
     var _send = form.querySelector(".gd-flag-send");
     _send.disabled = false;
-    _send.textContent = "Send";
+    _send.textContent = "Send feedback";
     modal.hidden = false;
     document.documentElement.classList.add("gd-flag-open");
     setTimeout(function () {
@@ -175,8 +209,12 @@
 
   function closeModal() {
     if (!modal) return;
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
     modal.hidden = true;
     document.documentElement.classList.remove("gd-flag-open");
+    // Hand focus back to the button that opened the form.
+    try { if (opener && document.contains(opener) && opener.focus) opener.focus(); } catch (_) {}
+    opener = null;
   }
 
   // Snapshot of browser + site state at submit time: device class, theme
@@ -217,10 +255,20 @@
     var note = (fd.get("note") || "").toString();
     var send = form.querySelector(".gd-flag-send");
     var toast = modal.querySelector(".gd-flag-toast");
-    if (!category) return;
+    if (!category) {
+      // Say what is missing, next to the choice, and put focus on it.
+      var cats = modal.querySelector(".gd-flag-cats");
+      modal.querySelector("#gd-flag-cat-error").hidden = false;
+      cats.setAttribute("aria-invalid", "true");
+      var firstCat = cats.querySelector('input[name="category"]');
+      if (firstCat) firstCat.focus();
+      return;
+    }
+    if (send.disabled) return; // one send at a time
 
     send.disabled = true;
     send.textContent = "Sending...";
+    toast.hidden = true;
 
     var payload = {
       site: SITE,
@@ -243,26 +291,26 @@
       .then(function (resp) {
         if (resp && resp.ok) {
           toast.textContent = resp.deduped
-            ? "Already received this one. Thanks anyway."
-            : "Thanks. We will look at it.";
+            ? "We already have this one. Thank you."
+            : "Thank you. We read every one.";
           toast.hidden = false;
           toast.className = "gd-flag-toast gd-flag-toast--ok";
           send.textContent = "Sent";
-          setTimeout(closeModal, 1800);
+          closeTimer = setTimeout(closeModal, 2200);
         } else {
-          toast.textContent = "Could not send right now. Try again later.";
+          toast.textContent = "That did not send. Your words are still here, so please try again.";
           toast.hidden = false;
           toast.className = "gd-flag-toast gd-flag-toast--err";
           send.disabled = false;
-          send.textContent = "Send";
+          send.textContent = "Send feedback";
         }
       })
       .catch(function () {
-        toast.textContent = "Network error. Try again later.";
+        toast.textContent = "That did not send (no connection). Your words are still here, so please try again.";
         toast.hidden = false;
         toast.className = "gd-flag-toast gd-flag-toast--err";
         send.disabled = false;
-        send.textContent = "Send";
+        send.textContent = "Send feedback";
       });
   }
 
@@ -271,6 +319,6 @@
     var t = e.target.closest("[data-gd-flag=\"open\"]");
     if (!t) return;
     e.preventDefault();
-    openModal();
+    openModal(t);
   });
 })();

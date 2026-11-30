@@ -1,4 +1,4 @@
-/* Network feedback flag modal. Same shape on every Gaither site.
+/* Network feedback form (the modal behind every Feedback button). Same shape on every Gaither site.
    Uses neutral colors so it works on dark and light brand palettes.
    Sites can override .gd-flag-send background to match their accent. */
 
@@ -187,3 +187,26 @@ html.gd-flag-open { overflow: hidden; }
   cursor: pointer;
 }
 .gd-flag-trigger:hover { text-decoration-style: solid; }
+
+/* Feedback form v3 (2026-11-30): the count under the note, the hint that the
+   note is optional, the message when no kind is picked, and a visible focus
+   ring on everything in the form. */
+.gd-flag-optional { font-weight: 400; opacity: 0.7; }
+.gd-flag-count { display: block; margin-top: 0.3rem; font-size: 0.8rem; opacity: 0.7; text-align: right; }
+.gd-flag-error { margin: -0.4rem 0 0.9rem; font-size: 0.88rem; font-weight: 600; color: #b3261e; }
+.gd-flag-error[hidden] { display: none; }
+.gd-flag-cats[aria-invalid="true"] { outline: 2px solid #b3261e; outline-offset: 6px; border-radius: 8px; }
+.gd-flag-panel :focus-visible { outline: 3px solid #0099cc; outline-offset: 2px; }
+.gd-flag-cat { min-height: 44px; }
+.gd-flag-note-wrap textarea { font-size: max(1rem, 16px); }
+@media (prefers-color-scheme: dark) {
+  .gd-flag-error { color: #ffb4ab; }
+  .gd-flag-cats[aria-invalid="true"] { outline-color: #ffb4ab; }
+  .gd-flag-panel :focus-visible { outline-color: #01ccff; }
+}
+@media (max-width: 480px) {
+  .gd-flag-wrap { padding: 0; place-items: end center; }
+  .gd-flag-panel { width: 100%; max-height: 92vh; max-height: 92dvh; border-radius: 14px 14px 0 0; padding: 1.4rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom, 0px)); }
+  .gd-flag-actions { flex-direction: column-reverse; }
+  .gd-flag-actions button { width: 100%; min-height: 46px; }
+}

@@ -1025,7 +1025,7 @@ details.sec > summary .small { margin-left: auto; }
   visibility: hidden;
 }
 
-/* STD-48 (2026-10-12): the two are ONE matched pair. Report a problem pill
+/* STD-48 (2026-10-12): the two are ONE matched pair. Feedback pill
    bottom left, back to top bottom right; both 48px tall, 24px from the
    bottom and from their side (16px at 480px or less) plus the home bar
    inset; same fill, 2px ring, icon in the ring color, same shadow. On a

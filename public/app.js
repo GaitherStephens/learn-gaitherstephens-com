@@ -906,9 +906,9 @@
       </details>`).join("")}
 
       <div class="panel">
-        <h2>${icon("i-flame")} If something is wrong</h2>
-        <p>Tap the flag button in the bottom left corner on any screen. If a question looks wrong, an answer seems like it could be two things, or anything is broken or hard to read, flag it. It goes straight to Gaither.</p>
-        <button class="btn-primary" data-learn-flag="open">${icon("i-flame")}Report something now</button>
+        <h2>${icon("i-flame")} Feedback, good or bad</h2>
+        <p>Tap the Feedback button in the bottom left corner on any screen. If something works well and you want more of it, a question looks wrong, an answer seems like it could be two things, or anything is broken or hard to read, say so. It goes straight to Gaither.</p>
+        <button class="btn-primary" data-learn-flag="open">${icon("i-flame")}Give feedback now</button>
       </div>
 
       <div class="panel"><button onclick="__go('#/')">${icon("i-arrow-right")}Back to home</button></div>`;
@@ -1078,7 +1078,7 @@
         <h3>${icon("i-clock")} When is your test?</h3>
         <p class="small muted">Set the date and this becomes a countdown with a plan that changes as it gets closer. Without it the app cannot pace anything.</p>
         <div class="actions">
-          <input type="date" id="examDateQuick" class="date-in">
+          <input type="date" id="examDateQuick" class="date-in" aria-label="Test date">
           <button class="btn-primary" id="examDateSave">Set date</button>
         </div>
       </section>`}
@@ -1336,7 +1336,7 @@
           <span class="prog">${s.i + 1} of ${total} &middot; ${rec ? `${icon("i-layers", "ico ico--sm")}box ${rec.box}` : `${icon("i-seed", "ico ico--sm")}new`}</span>
         </div>
         <p class="stem">${esc(c.front)}</p>
-        <input id="cardTypedIn" class="typed-in" type="text" autocomplete="off" autocapitalize="off"
+        <input id="cardTypedIn" class="typed-in" type="text" aria-label="Your answer, typed from memory" autocomplete="off" autocapitalize="off"
           autocorrect="off" spellcheck="false" placeholder="Type it from memory"
           ${graded ? "disabled" : ""} value="${esc(s.typedValue || "")}">
         ${graded ? `
@@ -2216,7 +2216,7 @@
           <span class="prog">${s.i + 1} of ${s.queue.length} &middot; ${s.right} right</span>
         </div>
         <p class="stem">${esc(c.front)}</p>
-        <input id="typedIn" class="typed-in" type="text" autocomplete="off" autocapitalize="off"
+        <input id="typedIn" class="typed-in" type="text" aria-label="Your answer, typed from memory" autocomplete="off" autocapitalize="off"
           autocorrect="off" spellcheck="false" placeholder="Type it from memory" ${graded ? "disabled" : ""}
           value="${esc(s.value)}">
         ${graded ? `
@@ -2483,7 +2483,7 @@
             <span class="small muted">${esc(compTitle(s.comp))}</span></div>
           <h2>Say it out loud, or write it</h2>
           <p class="muted small">Explain this competency from memory as if you were teaching it to your class. Out loud counts, and it is faster: you do this for a living. Type only what you want to keep. Do not look anything up. Blank space is information too.</p>
-          <textarea class="recall" id="dump" placeholder="Optional. Talking through it out loud works just as well."></textarea>
+          <textarea class="recall" id="dump" aria-label="What you remember (optional)" placeholder="Optional. Talking through it out loud works just as well."></textarea>
           <div class="actions" style="margin-top:.8rem">
             <button class="btn-primary" id="doneWriting">Done, show the key points</button>
             <button onclick="__go('#/')">Stop</button>
@@ -2657,7 +2657,7 @@
         <h2>${icon("i-pencil")} Your name</h2>
         <p class="small muted">Only used for the greeting on the home screen.</p>
         <div class="actions">
-          <input type="text" id="nameIn" class="date-in" maxlength="24" placeholder="Your name" value="${esc(userName())}" style="flex:1 1 12rem">
+          <input type="text" id="nameIn" class="date-in" maxlength="24" aria-label="Your name" autocomplete="given-name" placeholder="Your name" value="${esc(userName())}" style="flex:1 1 12rem">
           <button class="btn-primary" id="nameSet">Save</button>
         </div>
       </div>
@@ -2666,7 +2666,7 @@
         <h2>${icon("i-clock")} Test date</h2>
         <p class="small muted">Everything paces backwards from this: the daily plan, when mini mocks appear, and when the app switches to pacing and formulas.</p>
         <div class="actions">
-          <input type="date" id="examDateIn" class="date-in" value="${esc(examDate() || "")}">
+          <input type="date" id="examDateIn" class="date-in" aria-label="Test date" value="${esc(examDate() || "")}">
           <button class="btn-primary" id="examDateSet">Save</button>
           ${examDate() ? `<button id="examDateClear">Clear</button>` : ""}
         </div>
@@ -2979,6 +2979,8 @@
   // note-style reasons open the textarea instead. `cat` values must be in the
   // collector's VALID_CATEGORIES.
   const FLAG_REASONS = [
+    // Feedback, not only problems (2026-11-30, D-161): praise leads.
+    { id: "like", label: "Something I like", cat: "positive", subs: null },
     { id: "content", label: "A question or card is wrong", subs: [
       ["key",      "The marked answer is wrong",              "bug"],
       ["tworight", "More than one answer looks correct",      "bug"],
@@ -3088,7 +3090,7 @@
     };
 
     function renderCats() {
-      hint.textContent = "What looks broken, wrong, or confusing?";
+      hint.textContent = "What do you like, what is wrong, or what would help?";
       stepCats.innerHTML = FLAG_REASONS.map((r) =>
         `<button type="button" class="flag-opt" data-reason="${r.id}">${FLAG_ICONS.flag}<span>${esc(r.label)}</span>${r.subs ? '<span class="fo-arrow">&rsaquo;</span>' : ""}</button>`).join("");
       show("cats");
@@ -3099,7 +3101,7 @@
       stepSubs.innerHTML =
         `<button type="button" class="flag-back-row" data-flag-back>${FLAG_ICONS.back}Back</button>` +
         reason.subs.map(([id, label]) => `<button type="button" class="flag-opt" data-sub="${id}"><span>${esc(label)}</span></button>`).join("") +
-        `<button type="button" class="flag-opt" data-sub="general"><span>Not sure, just flag it</span></button>` +
+        `<button type="button" class="flag-opt" data-sub="general"><span>Not sure, just send it</span></button>` +
         // One tap stays the default; this is the way through to a note and a
         // screenshot when a picture says it better.
         `<button type="button" class="flag-opt flag-opt--alt" data-note-instead="1">${FLAG_ICONS.camera}<span>Write a note or add a photo</span></button>`;
@@ -3109,11 +3111,11 @@
     function renderNote() {
       const r = picked.reason;
       hint.textContent = r.label;
-      noteLabel.textContent = r.id === "idea" ? "What's your idea?" : r.id === "other" ? "What happened?" : "What's the issue?";
+      noteLabel.textContent = r.id === "like" ? "What do you like?" : r.id === "idea" ? "What's your idea?" : r.id === "other" ? "What happened?" : "What's the issue?";
       noteEl.value = "";
       toast.hidden = true;
       sendBtn.disabled = false;
-      sendBtn.textContent = "Send flag";
+      sendBtn.textContent = "Send feedback";
       show("note");
     }
 
@@ -3190,7 +3192,7 @@
       if (ok) setTimeout(() => dlg.close("ok"), 1300);
       else {
         dlg.querySelectorAll(".flag-opt").forEach((b) => (b.disabled = false));
-        if (fromStep === "note") { sendBtn.disabled = false; sendBtn.textContent = "Send flag"; }
+        if (fromStep === "note") { sendBtn.disabled = false; sendBtn.textContent = "Send feedback"; }
       }
     }
 
