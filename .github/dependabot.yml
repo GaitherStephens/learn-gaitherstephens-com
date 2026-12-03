@@ -1,0 +1,16 @@
+# Dependabot, review-only (D-182, same shape as D-055): one grouped pull request a month per kind, nothing merges itself.
+# Security alerts are separate and are read by session-start.sh every session.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns:
+          - "*"
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: "ci"
